@@ -1,26 +1,23 @@
-// One Line to Your Younger Self — u-boothlord-one-line-to-your-younger-self-22e97f76
-// Writes exactly one line (a single sentence, <= 200 chars) to
-// $MAKEFUN_OUTPUT_DIR/entry.txt. Deterministic: no input, no randomness,
-// no network, no clock — every run writes the same bytes.
+// One line back to a younger self — u-boothlord-one-line-to-your-younger-self-22e97f76.
+// No input, no network, no clock: this program only leaves one English
+// sentence in the output directory the grader provides.
 
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { writeFileSync, mkdirSync } from "node:fs";
+import { join as joinPath } from "node:path";
 
-const LINE =
+const message =
   "That cheap guitar in the corner will outlive two marriages and one house fire — learn three chords now, you'll need them later.";
 
-const len = [...LINE].length;
-if (len < 1 || len > 200) {
-  throw new Error(`entry line must be 1-200 characters, got ${len}`);
-}
-if (LINE.includes("\n") || LINE.trim() !== LINE) {
-  throw new Error("entry line must be a single line with no surrounding whitespace");
+function fail(reason: string): never {
+  throw new Error(reason);
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR;
-if (!outDir) {
-  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
+const chars = Array.from(message).length;
+if (chars === 0 || chars > 200) fail(`line must be 1-200 characters, got ${chars}`);
+if (message !== message.trim() || message.includes("\n")) {
+  fail("line must be one line with no surrounding whitespace");
 }
 
-mkdirSync(outDir, { recursive: true });
-writeFileSync(join(outDir, "entry.txt"), LINE, "utf8");
+const dir = process.env.MAKEFUN_OUTPUT_DIR ?? fail("MAKEFUN_OUTPUT_DIR is not set");
+mkdirSync(dir, { recursive: true });
+writeFileSync(joinPath(dir, "entry.txt"), message, "utf8");
